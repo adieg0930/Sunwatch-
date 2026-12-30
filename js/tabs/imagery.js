@@ -1,6 +1,6 @@
 import { el, $, fmt, fmtT, parseT, esc, getJSON } from '../util.js';
 import { SOURCES, byId, imageURL } from '../sources.js';
-import { ephemeris, diskToLatLon, latLonToDisk, rotationRate, RSUN_KM } from '../physics.js';
+import { ephemeris, diskToLatLon, latLonToDisk, rotationRate, regionLongitude, RSUN_KM } from '../physics.js';
 import * as data from '../data.js';
 
 const state = { a: 11, b: 19, mode: 'single', offsetH: 6, date: null, grid: false, ar: false };
@@ -129,7 +129,7 @@ export function render(root) {
         // NOAA locations are positive to the west; rotate from the report time.
         const days = (state.date - parseT(r.observed_date.slice(0, 10) + 'T00:00') - 86400000) / 86400000;
         if (Math.abs(days) > 5) continue;
-        const p = latLonToDisk(r.latitude, r.longitude + rotationRate(r.latitude) * days, e.B0);
+        const p = latLonToDisk(r.latitude, regionLongitude(r) + rotationRate(r.latitude) * days, e.B0);
         if (!p.visible) continue;
         const [x, y] = P(p);
         g.strokeStyle = g.fillStyle = '#ffe066';

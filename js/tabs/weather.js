@@ -1,7 +1,7 @@
 import { el, $, panel, fmt, fmtT, parseT, esc } from '../util.js';
 import { chart } from '../charts.js';
 import * as data from '../data.js';
-import { dynamicPressure, magnetopause, newell, dragModel, RSUN_KM, travelMinutes } from '../physics.js';
+import { dynamicPressure, magnetopause, newell, dragModel, RSUN_KM, travelMinutes, earthDirected } from '../physics.js';
 
 export function render(root) {
   let stopped = false;
@@ -48,7 +48,7 @@ export function render(root) {
     { yLabel: 'Earth radii', lines: [{ y: 6.6, label: 'geostationary orbit' }] });
   single('Solar wind to magnetosphere coupling (Newell)', async () => [{ name: 'Coupling', data: (await joined()).map((r) => ({ x: r.t, y: newell(r.proton_speed, r.m.by_gsm, r.m.bz_gsm) })) }], { yLabel: 'relative units' });
 
-  single('Planetary Kp: observed and forecast', async () => [{ name: 'Kp', data: (await data.kp()).map((r) => ({ x: r.t, y: r.kp, color: r.type === 'predicted' ? '#5a6680' : r.kp >= 5 ? '#d95926' : '#3987e5' })) }],
+  single('Planetary Kp: observed and forecast', async () => [{ name: 'Kp', data: (await data.kp()).map((r) => ({ x: r.t, y: r.kp, color: r.type === 'predicted' || r.t > Date.now() ? '#5a6680' : r.kp >= 5 ? '#d95926' : '#3987e5' })) }],
     { bars: true, min: 0, max: 9, sub: 'grey = forecast, orange = storm (Kp 5+)', lines: [{ y: 5, label: 'G1' }] });
   single('Dst index (Kyoto)', async () => [{ name: 'Dst', data: series(await data.dst(), 'dst') }], { yLabel: 'nT', lines: [{ y: -50, label: 'moderate storm' }] });
   single('GOES protons', async () => {
@@ -68,7 +68,7 @@ export function render(root) {
       <div class="scroll"><table><tr><th>At 21.5 Rs</th><th>km/s</th><th>Lon/Lat</th><th>Half-angle</th><th>1 AU estimate</th><th></th></tr>${rows.map((c) => {
         const t = parseT(c.time21_5);
         const d = dragModel({ v0: c.speed, r0: 21.5 * RSUN_KM });
-        const earthward = c.longitude != null && Math.abs(c.longitude) <= (c.halfAngle ?? 0);
+        const earthward = earthDirected(c);
         return `<tr><td>${fmtT(t)}</td><td>${fmt(c.speed, 0)}</td><td>${esc(c.longitude ?? '-')}/${esc(c.latitude ?? '-')}</td><td>${esc(c.halfAngle ?? '-')}</td><td>${fmtT(+t + d.hours * 3600000)}</td><td>${earthward ? 'may reach Earth' : ''}</td></tr>`;
       }).join('')}</table></div>` : 'No CMEs listed for this period.';
   });

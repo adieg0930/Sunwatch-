@@ -63,6 +63,8 @@ export function chart(host, { title, series, log = false, bars = false, yLabel =
       g.beginPath(); g.moveTo(L, py(l.y)); g.lineTo(W - R, py(l.y)); g.stroke();
       g.setLineDash([]); g.textAlign = 'left'; g.fillText(l.label, L + 3, py(l.y) - 3);
     }
+    g.save();
+    g.beginPath(); g.rect(L, T, W - L - R, H - T - B); g.clip();
     for (const s of series) {
       if (bars) {
         const w = Math.max(1, (W - L - R) / s.data.length - 2);
@@ -83,6 +85,7 @@ export function chart(host, { title, series, log = false, bars = false, yLabel =
       }
       g.stroke();
     }
+    g.restore();
     if (hoverX !== null) {
       g.strokeStyle = INK; g.lineWidth = 1;
       g.beginPath(); g.moveTo(px(hoverX), T); g.lineTo(px(hoverX), H - B); g.stroke();

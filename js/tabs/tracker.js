@@ -1,6 +1,6 @@
 import { el, $, esc } from '../util.js';
 import { chart } from '../charts.js';
-import { getFrame, run, showResult, latestMirrored } from '../pyrun.js';
+import { getFrame, run, showResult, latestMirrored, mirroredTimes } from '../pyrun.js';
 
 const SCRIPT = `
 tracks, table = [], []
@@ -49,9 +49,12 @@ export function render(root) {
     try {
       const end = new Date($('#date', root).value + 'Z'), days = Number($('#days', root).value);
       const frames = [];
-      for (let k = days - 1; k >= 0; k--) {
-        status(`Fetching image ${days - k}/${days}...`);
-        frames.push(await getFrame(18, new Date(+end - k * 86400000), 1024, 13));
+      // Use the mirrored frames in the window; their spacing can be uneven.
+      let times = (await mirroredTimes(18)).filter((t) => t <= +end + 3600000 && t >= end - (days - 0.5) * 86400000);
+      if (times.length < 2) times = Array.from({ length: days }, (_, k) => new Date(+end - (days - 1 - k) * 86400000));
+      for (const [i, time] of times.entries()) {
+        status(`Fetching image ${i + 1}/${times.length}...`);
+        frames.push(await getFrame(18, time, 1024, 0.5));
       }
       const r = await run(SCRIPT, frames, { threshold: Number($('#thr', root).value), min_area: Number($('#min', root).value) }, status);
       out.className = '';

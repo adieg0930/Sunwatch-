@@ -28,7 +28,7 @@ export function render(root) {
     });
     card('Solar wind speed', async () => { const w = (await data.wind()).at(-1); return [`${fmt(w.proton_speed, 0)} km/s`, `${w.source}, ${fmtT(w.t)}`]; });
     card('IMF Bz (GSM)', async () => { const m = (await data.mag()).at(-1); return [`${fmt(m.bz_gsm)} nT`, `Bt ${fmt(m.bt)} nT`]; });
-    card('Planetary Kp', async () => { const k = (await data.kp()).filter((r) => r.type !== 'predicted').at(-1); return [fmt(k.kp, 2), `${fmtT(k.t)} UTC`]; });
+    card('Planetary Kp', async () => { const k = (await data.kp()).filter((r) => r.type !== 'predicted' && r.t <= Date.now()).at(-1); return [fmt(k.kp, 2), `${fmtT(k.t)} UTC`]; });
     card('F10.7 radio flux', async () => { const f = (await data.f107()).at(-1); return [fmt(f.flux, 0), `sfu, ${fmtT(f.t).slice(0, 10)}`]; });
     card('Sunspot number', async () => { const c = (await data.cycle()).observed.at(-1); return [fmt(c.ssn, 0), `monthly mean ${c['time-tag']}`]; });
     card('NOAA scales now', async () => { const s = (await data.scales())['0']; return [`R${s.R.Scale ?? 0} S${s.S.Scale ?? 0} G${s.G.Scale ?? 0}`, 'radio / radiation / geomagnetic']; });

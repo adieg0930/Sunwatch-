@@ -31,3 +31,12 @@ test('magnetosphere and wind quantities', () => {
   near(P.magnetopause(0, 2).r0, 10.25, 0.15);
   near(P.parkerLongitude(400), 61, 2);
 });
+test('NOAA region longitude is west-positive', () => {
+  assert.equal(P.regionLongitude({ location: 'N17W24', longitude: -24 }), 24);
+  assert.equal(P.regionLongitude({ location: 'N07E32', longitude: 32 }), -32);
+  assert.equal(P.regionLongitude({ location: 'N13W0*', longitude: -90 }), 90);
+});
+test('CME direction uses latitude as well as longitude', () => {
+  assert.equal(P.earthDirected({ longitude: -4, latitude: 9, halfAngle: 30 }), true);
+  assert.equal(P.earthDirected({ longitude: -11, latitude: -44, halfAngle: 25 }), false);
+});

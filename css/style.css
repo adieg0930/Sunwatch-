@@ -1,6 +1,7 @@
 :root{--bg:#070b16;--panel:#0d1220;--line:#1f2940;--text:#e8edf7;--muted:#93a0bb;--accent:#f5b32e;
   --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
 header{position:sticky;top:0;z-index:20;background:#070b16ee;border-bottom:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px}

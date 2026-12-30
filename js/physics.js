@@ -52,6 +52,17 @@ export function latLonToDisk(lat, lon, B0) {
   };
 }
 
+// West-positive longitude of a NOAA region. The feed's numeric field is negative for west.
+export function regionLongitude(r) {
+  const m = /([EW])(\d{2})$/.exec(r.location ?? '');
+  return m ? (m[1] === 'W' ? 1 : -1) * Number(m[2]) : -r.longitude;
+}
+// Could a CME cone (direction lon/lat, half-angle) include the Sun-Earth line?
+export function earthDirected({ longitude, latitude, halfAngle }) {
+  if (longitude == null || latitude == null || halfAngle == null) return false;
+  return Math.acos(Math.cos(latitude * D2R) * Math.cos(longitude * D2R)) * R2D <= halfAngle;
+}
+
 // Synodic differential rotation, degrees per day (Snodgrass & Ulrich 1990).
 export function rotationRate(lat) {
   const s2 = Math.sin(lat * D2R) ** 2;

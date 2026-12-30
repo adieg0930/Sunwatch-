@@ -46,6 +46,11 @@ function pixels(im, size) {
 
 const loadManifest = () => (manifest ??= fetch('data/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { frames: [] })).catch(() => ({ frames: [] })));
 
+export async function mirroredTimes(sourceId) {
+  const times = (await loadManifest()).frames.filter((f) => f.source === Number(sourceId)).map((f) => +new Date(f.date));
+  return [...new Set(times)].sort((a, b) => a - b).map((t) => new Date(t));
+}
+
 // Newest mirrored frame for a source, so default times match what analysis can read.
 export async function latestMirrored(sourceId) {
   const times = (await loadManifest()).frames.filter((f) => f.source === Number(sourceId)).map((f) => +new Date(f.date));
