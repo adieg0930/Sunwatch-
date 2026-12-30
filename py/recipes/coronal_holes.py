@@ -1,0 +1,11 @@
+f = frames[0]
+r = solar.radius_map(f.gray.shape, f.cx, f.cy, f.R)
+smooth = solar.box_blur(f.gray, 3)
+level = params.get("threshold", 0.45) * np.median(smooth[r < 0.9])
+lab, n = solar.label((smooth < level) & (r < 0.95))
+sizes = np.bincount(lab.ravel())
+keep = np.flatnonzero(sizes > 0.002 * np.pi * f.R ** 2)
+mask = np.isin(lab, keep[keep > 0])
+result_image = solar.blend(f.rgb, mask, (90, 160, 255), 0.55)
+print(f"Dark regions cover {100 * mask.sum() / (r < 0.95).sum():.1f}% of the visible disk (inner 0.95 R).")
+print("Filaments can also look dark; check against H-alpha or AIA 304.")

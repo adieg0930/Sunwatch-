@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunwatch - Solar &amp; Space Weather Lab</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='10' fill='%23f5a524'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo"></span><div><b>Sunwatch</b><small>Solar &amp; space weather lab</small></div></div>
+    <nav id="nav">
+      <button data-tab="dashboard">Now</button>
+      <button data-tab="weather">Space wx</button>
+      <button data-tab="imagery">Imagery</button>
+      <button data-tab="tools">Tools</button>
+      <button data-tab="lab">Python lab</button>
+      <button data-tab="tracker">Spot tracker</button>
+      <button data-tab="about">About</button>
+    </nav>
+    <div id="clock" class="muted"></div>
+  </header>
+  <main id="view"></main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
